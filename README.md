@@ -56,6 +56,6 @@ docker-compose.yml webcam + X11 wiring
 - [x] Webcam capture
 - [x] Hand landmark detection
 - [x] Index finger moves the cursor
-- [ ] Pinch to click
+- [x] Pinch to click (thumb + index: left, thumb + middle: right)
 - [ ] Cursor smoothing
 - [ ] Scroll and drag gestures

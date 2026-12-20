@@ -27,7 +27,7 @@ HAND_CONNECTIONS = [
     (13, 17), (0, 17), (17, 18), (18, 19), (19, 20),  # pinky + palm
 ]
 FINGERTIPS = (4, 8, 12, 16, 20)
-THUMB_TIP, INDEX_TIP = 4, 8
+THUMB_TIP, INDEX_TIP, MIDDLE_TIP = 4, 8, 12
 
 
 @dataclass
