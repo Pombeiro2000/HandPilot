@@ -1,6 +1,7 @@
 FROM python:3.11-slim
 
-# System libraries for OpenCV's GUI (Qt/X11), the webcam (V4L2) and pynput (Xlib/XTest)
+# System libraries for OpenCV's GUI (Qt/X11), the webcam (V4L2) and pynput (Xlib/XTest).
+# gcc + headers are needed to build evdev, a pynput dependency on Linux.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         libgl1 \
         libglib2.0-0 \
@@ -13,6 +14,9 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         libxkbcommon-x11-0 \
         libfontconfig1 \
         libv4l-0 \
+        gcc \
+        libc6-dev \
+        linux-libc-dev \
     && rm -rf /var/lib/apt/lists/*
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
