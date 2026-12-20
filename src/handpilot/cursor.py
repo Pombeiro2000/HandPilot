@@ -1,0 +1,56 @@
+"""Maps a hand position in the camera image to the desktop cursor."""
+
+from dataclasses import dataclass
+
+from pynput.mouse import Controller
+from Xlib import display as xdisplay
+
+
+def screen_size() -> tuple[int, int]:
+    """Size of the whole X11 screen (all monitors together)."""
+    d = xdisplay.Display()
+    try:
+        screen = d.screen()
+        return screen.width_in_pixels, screen.height_in_pixels
+    finally:
+        d.close()
+
+
+@dataclass
+class ActiveRegion:
+    """Part of the camera image that maps to the whole screen.
+
+    Your fingertip rarely reaches the edges of the image, so only an inner box is used:
+    moving the finger to the edge of this box already takes the cursor to the edge of
+    the screen. Values are fractions of the image (0..1).
+    """
+
+    left: float = 0.15
+    top: float = 0.15
+    right: float = 0.85
+    bottom: float = 0.70
+
+    def to_unit(self, x: float, y: float) -> tuple[float, float]:
+        """Convert image coords (0..1) to 0..1 inside the region, clamped."""
+        u = (x - self.left) / (self.right - self.left)
+        v = (y - self.top) / (self.bottom - self.top)
+        return min(max(u, 0.0), 1.0), min(max(v, 0.0), 1.0)
+
+    def pixels(self, width: int, height: int) -> tuple[tuple[int, int], tuple[int, int]]:
+        return ((int(self.left * width), int(self.top * height)),
+                (int(self.right * width), int(self.bottom * height)))
+
+
+class CursorController:
+    def __init__(self, region: ActiveRegion | None = None):
+        self.region = region or ActiveRegion()
+        self.screen_w, self.screen_h = screen_size()
+        self._mouse = Controller()
+
+    def move_to(self, x: float, y: float) -> tuple[int, int]:
+        """Move the cursor to the screen point matching image coords (0..1)."""
+        u, v = self.region.to_unit(x, y)
+        sx = round(u * (self.screen_w - 1))
+        sy = round(v * (self.screen_h - 1))
+        self._mouse.position = (sx, sy)
+        return sx, sy
