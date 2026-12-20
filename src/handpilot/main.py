@@ -3,6 +3,7 @@
     python -m handpilot          open the camera preview
                                  m: turn mouse control on/off   q or Esc: quit
                                  pinch thumb+index: left click   thumb+middle: right click
+                                 s: smoothing on/off   + / -: more / less smoothing
     python -m handpilot --check  check the environment and exit
 """
 
@@ -75,6 +76,8 @@ def run_preview(camera_index: int) -> None:
                     click_label, click_label_until = f"{click.upper()} CLICK", time.monotonic() + 0.6
                 ring = (0, 255, 255) if clicks.any_pinched else (255, 0, 255)
                 cv2.circle(frame, hand.point(INDEX_TIP, w, h), 10, ring, 2)
+            elif not hand:
+                cursor.reset()
 
             if time.monotonic() < click_label_until:
                 cv2.putText(frame, click_label, (w - 200, 30), cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 255), 2)
@@ -86,6 +89,8 @@ def run_preview(camera_index: int) -> None:
                         cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 0), 2)
             status, color = ("MOUSE ON", (255, 0, 255)) if mouse_on else ("MOUSE OFF (m)", (128, 128, 128))
             cv2.putText(frame, status, (10, h - 15), cv2.FONT_HERSHEY_SIMPLEX, 0.7, color, 2)
+            smooth = f"smooth {cursor.smoother.min_cutoff:.2f} (s, +/-)" if cursor.smoothing else "smooth OFF (s)"
+            cv2.putText(frame, smooth, (w - 230, h - 15), cv2.FONT_HERSHEY_SIMPLEX, 0.5, (200, 200, 200), 1)
             cv2.imshow(WINDOW_NAME, frame)
 
             key = cv2.waitKey(1) & 0xFF
@@ -93,6 +98,14 @@ def run_preview(camera_index: int) -> None:
                 break
             if key == ord("m"):
                 mouse_on = not mouse_on
+            if key == ord("s"):
+                cursor.smoothing = not cursor.smoothing
+                cursor.reset()
+            # min_cutoff: lower = smoother. "+" means more smoothing, so it lowers the value.
+            if key in (ord("+"), ord("=")):
+                cursor.smoother.min_cutoff = max(0.1, cursor.smoother.min_cutoff - 0.2)
+            if key == ord("-"):
+                cursor.smoother.min_cutoff = min(5.0, cursor.smoother.min_cutoff + 0.2)
             if cv2.getWindowProperty(WINDOW_NAME, cv2.WND_PROP_VISIBLE) < 1:
                 break 
     cv2.destroyAllWindows()

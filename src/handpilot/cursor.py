@@ -1,9 +1,12 @@
 """Maps a hand position in the camera image to the desktop cursor."""
 
+import time
 from dataclasses import dataclass
 
 from pynput.mouse import Button, Controller
 from Xlib import display as xdisplay
+
+from handpilot.smoothing import PointSmoother
 
 
 def screen_size() -> tuple[int, int]:
@@ -42,18 +45,28 @@ class ActiveRegion:
 
 
 class CursorController:
-    def __init__(self, region: ActiveRegion | None = None):
+    def __init__(self, region: ActiveRegion | None = None, smoother: PointSmoother | None = None):
         self.region = region or ActiveRegion()
+        self.smoother = smoother or PointSmoother()
+        self.smoothing = True
         self.screen_w, self.screen_h = screen_size()
         self._mouse = Controller()
 
     def move_to(self, x: float, y: float) -> tuple[int, int]:
         """Move the cursor to the screen point matching image coords (0..1)."""
         u, v = self.region.to_unit(x, y)
-        sx = round(u * (self.screen_w - 1))
-        sy = round(v * (self.screen_h - 1))
+        px = u * (self.screen_w - 1)
+        py = v * (self.screen_h - 1)
+        if self.smoothing:
+            px, py = self.smoother(px, py, time.monotonic())
+        sx, sy = round(px), round(py)
         self._mouse.position = (sx, sy)
         return sx, sy
+
+    def reset(self) -> None:
+        """Forget the previous position (call when the hand is lost), so the cursor
+        doesn't glide from the old spot when the hand comes back."""
+        self.smoother.reset()
 
     def click(self, button: str = "left") -> None:
         self._mouse.click(Button.left if button == "left" else Button.right)
