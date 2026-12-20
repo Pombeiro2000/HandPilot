@@ -22,7 +22,7 @@ your hand with MediaPipe and turns its movements into mouse actions.
 
 ```bash
 make build    # build the image
-make run      # allow X11 access and start HandPilot (q or Esc to quit)
+make run      # start HandPilot (m: mouse on/off, q or Esc: quit)
 make check    # check camera, display and libraries, then exit
 make shell    # open a shell in the container
 ```
@@ -31,8 +31,12 @@ Without make:
 
 ```bash
 xhost +local:docker
-docker compose up --build
+DOCKER_CONTEXT=default docker compose up --build
 ```
+
+`DOCKER_CONTEXT=default` makes sure the native engine is used even if Docker
+Desktop is installed (Docker Desktop makes itself the default when it starts).
+The Makefile already sets it.
 
 To use another camera, set `HANDPILOT_CAMERA` (for example
 `HANDPILOT_CAMERA=1`) in `.env`. If it is not `/dev/video0`, also update the
@@ -51,7 +55,7 @@ docker-compose.yml webcam + X11 wiring
 - [x] Project structure and Docker setup
 - [x] Webcam capture
 - [x] Hand landmark detection
-- [ ] Index finger moves the cursor
+- [x] Index finger moves the cursor
 - [ ] Pinch to click
 - [ ] Cursor smoothing
 - [ ] Scroll and drag gestures
