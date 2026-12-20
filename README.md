@@ -22,7 +22,7 @@ your hand with MediaPipe and turns its movements into mouse actions.
 
 ```bash
 make build    # build the image
-make run      # start HandPilot (m: mouse on/off, q or Esc: quit)
+make run      # start HandPilot (m: mouse on/off, s: smoothing on/off, +/-: smoothing, q or Esc: quit)
 make check    # check camera, display and libraries, then exit
 make shell    # open a shell in the container
 ```
@@ -57,5 +57,5 @@ docker-compose.yml webcam + X11 wiring
 - [x] Hand landmark detection
 - [x] Index finger moves the cursor
 - [x] Pinch to click (thumb + index: left, thumb + middle: right)
-- [ ] Cursor smoothing
+- [x] Cursor smoothing (One Euro Filter)
 - [ ] Scroll and drag gestures
