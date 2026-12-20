@@ -22,7 +22,8 @@ your hand with MediaPipe and turns its movements into mouse actions.
 
 ```bash
 make build    # build the image
-make run      # allow X11 access and start HandPilot
+make run      # allow X11 access and start HandPilot (q or Esc to quit)
+make check    # check camera, display and libraries, then exit
 make shell    # open a shell in the container
 ```
 
@@ -48,7 +49,7 @@ docker-compose.yml webcam + X11 wiring
 ## Roadmap
 
 - [x] Project structure and Docker setup
-- [ ] Webcam capture
+- [x] Webcam capture
 - [ ] Hand landmark detection
 - [ ] Index finger moves the cursor
 - [ ] Pinch to click
