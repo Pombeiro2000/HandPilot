@@ -50,7 +50,7 @@ docker-compose.yml webcam + X11 wiring
 
 - [x] Project structure and Docker setup
 - [x] Webcam capture
-- [ ] Hand landmark detection
+- [x] Hand landmark detection
 - [ ] Index finger moves the cursor
 - [ ] Pinch to click
 - [ ] Cursor smoothing

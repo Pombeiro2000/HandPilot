@@ -4,6 +4,8 @@ FROM python:3.11-slim
 # gcc + headers are needed to build evdev, a pynput dependency on Linux.
 RUN apt-get update && apt-get install -y --no-install-recommends \
         libgl1 \
+        libgles2 \
+        libegl1 \
         libglib2.0-0 \
         libsm6 \
         libxext6 \
@@ -33,6 +35,12 @@ ARG UID=1000
 ARG GID=1000
 RUN groupadd -g ${GID} app && useradd -m -u ${UID} -g ${GID} -G video app
 USER app
+
+# MediaPipe hand landmark model (kept outside src/ so the dev volume doesn't hide it)
+ADD --chown=app:app \
+    https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/latest/hand_landmarker.task \
+    /app/models/hand_landmarker.task
+ENV HANDPILOT_MODEL=/app/models/hand_landmarker.task
 
 COPY --chown=app:app src/ src/
 
