@@ -1,0 +1,22 @@
+services:
+  handpilot:
+    build:
+      context: .
+      args:
+        UID: ${UID:-1000}
+        GID: ${GID:-1000}
+    image: handpilot:dev
+    environment:
+      - DISPLAY=${DISPLAY:-:0}
+      - HANDPILOT_CAMERA=${HANDPILOT_CAMERA:-0}
+      - QT_X11_NO_MITSHM=1
+    devices:
+      - /dev/video0:/dev/video0
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - ./src:/app/src            # live code edits without rebuilding
+    group_add:
+      - video
+    ipc: host                     # shared memory for OpenCV windows
+    stdin_open: true
+    tty: true
