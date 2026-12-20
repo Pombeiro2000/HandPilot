@@ -42,6 +42,18 @@ To use another camera, set `HANDPILOT_CAMERA` (for example
 `HANDPILOT_CAMERA=1`) in `.env`. If it is not `/dev/video0`, also update the
 device in `docker-compose.yml`.
 
+## Gestures
+
+Press `m` in the HandPilot window to turn mouse control on.
+
+| Gesture | Action |
+|---|---|
+| Point with the index finger | Move the cursor |
+| Quick pinch (thumb + index) | Left click |
+| Hold the pinch (thumb + index) | Drag, until you open the fingers |
+| Pinch thumb + middle | Right click |
+| Index + middle up, ring + pinky folded, move the hand up/down | Scroll (further = faster) |
+
 ## Project layout
 
 ```
@@ -58,4 +70,4 @@ docker-compose.yml webcam + X11 wiring
 - [x] Index finger moves the cursor
 - [x] Pinch to click (thumb + index: left, thumb + middle: right)
 - [x] Cursor smoothing (One Euro Filter)
-- [ ] Scroll and drag gestures
+- [x] Scroll and drag gestures
