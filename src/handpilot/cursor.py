@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from pynput.mouse import Controller
+from pynput.mouse import Button, Controller
 from Xlib import display as xdisplay
 
 
@@ -54,3 +54,6 @@ class CursorController:
         sy = round(v * (self.screen_h - 1))
         self._mouse.position = (sx, sy)
         return sx, sy
+
+    def click(self, button: str = "left") -> None:
+        self._mouse.click(Button.left if button == "left" else Button.right)
