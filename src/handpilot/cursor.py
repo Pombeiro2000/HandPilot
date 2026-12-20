@@ -70,3 +70,13 @@ class CursorController:
 
     def click(self, button: str = "left") -> None:
         self._mouse.click(Button.left if button == "left" else Button.right)
+
+    def press(self) -> None:
+        self._mouse.press(Button.left)
+
+    def release(self) -> None:
+        self._mouse.release(Button.left)
+
+    def scroll(self, steps: int) -> None:
+        """Positive = up, negative = down."""
+        self._mouse.scroll(0, steps)
