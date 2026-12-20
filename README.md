@@ -1,0 +1,56 @@
+# HandPilot
+
+Control your desktop cursor with your hand. HandPilot uses the webcam, detects
+your hand with MediaPipe and turns its movements into mouse actions.
+
+## Stack
+
+- Python 3.11
+- OpenCV: webcam capture and preview window
+- MediaPipe Hands: hand landmark detection
+- pynput: mouse control (X11)
+- Docker / Docker Compose: development environment
+
+## Requirements
+
+- Linux with an **X11** session (Wayland blocks synthetic mouse input)
+- A webcam (`/dev/video0` by default)
+- Docker **Engine** (native). Docker Desktop runs containers inside a VM, so it
+  cannot reach the webcam or the X11 display.
+
+## Running
+
+```bash
+make build    # build the image
+make run      # allow X11 access and start HandPilot
+make shell    # open a shell in the container
+```
+
+Without make:
+
+```bash
+xhost +local:docker
+docker compose up --build
+```
+
+To use another camera, set `HANDPILOT_CAMERA` (for example
+`HANDPILOT_CAMERA=1`) in `.env`. If it is not `/dev/video0`, also update the
+device in `docker-compose.yml`.
+
+## Project layout
+
+```
+src/handpilot/     application code
+Dockerfile         container image
+docker-compose.yml webcam + X11 wiring
+```
+
+## Roadmap
+
+- [x] Project structure and Docker setup
+- [ ] Webcam capture
+- [ ] Hand landmark detection
+- [ ] Index finger moves the cursor
+- [ ] Pinch to click
+- [ ] Cursor smoothing
+- [ ] Scroll and drag gestures
